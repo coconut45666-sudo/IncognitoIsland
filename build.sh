@@ -10,8 +10,8 @@ trap 'rm -rf -- "$stage"' EXIT
 bundle="$stage/GuiLan.app"
 ext="$bundle/Contents/PlugIns/GuiLanFinderMenu.appex"
 mkdir -p "$bundle/Contents/MacOS" "$bundle/Contents/Resources" "$ext/Contents/MacOS" "$stage/GuiLan.iconset"
-cp Resources/Info.plist "$bundle/Contents/Info.plist"
-cp FinderExtension/Info.plist "$ext/Contents/Info.plist"
+install -m 0644 Resources/Info.plist "$bundle/Contents/Info.plist"
+install -m 0644 FinderExtension/Info.plist "$ext/Contents/Info.plist"
 plutil -lint "$bundle/Contents/Info.plist" "$ext/Contents/Info.plist" FinderExtension/Entitlements.plist
 swiftc -module-cache-path "$cache" Resources/Icon.swift -o "$stage/MakeIcon"
 "$stage/MakeIcon" "$stage/GuiLan.iconset" "$bundle/Contents/Resources/GuiLan.icns"
@@ -22,17 +22,18 @@ swiftc "${args[@]}" -module-name GuiLan Shared/*.swift Sources/*.swift -framewor
 launcher="$bundle/Contents/Helpers/Start GuiLan.app"
 mkdir -p "$launcher/Contents/MacOS" "$launcher/Contents/Resources"
 plutil -lint Launcher/Info.plist
-cp Launcher/Info.plist "$launcher/Contents/Info.plist"
+install -m 0644 Launcher/Info.plist "$launcher/Contents/Info.plist"
 cp "$bundle/Contents/Resources/GuiLan.icns" "$launcher/Contents/Resources/GuiLan.icns"
 swiftc "${args[@]}" -module-name StartGuiLan Shared/*.swift Launcher/main.swift -o "$launcher/Contents/MacOS/StartGuiLan"
-# Include only localization resources, not Finder metadata or local build logs.
+# Explicit modes keep resource files readable in shared Applications folders
+# even when a private checkout uses a restrictive umask.
 for package in "$bundle" "$ext" "$launcher"; do
     for lang in Localization/*.lproj; do
         dest="$package/Contents/Resources/${lang:t}"
         mkdir -p "$dest"
         plutil -lint -s "$lang/Localizable.strings" "$lang/ServicesMenu.strings"
-        cp "$lang/Localizable.strings" "$dest/"
-        if [[ "$package" == "$bundle" ]]; then cp "$lang/ServicesMenu.strings" "$dest/"; fi
+        install -m 0644 "$lang/Localizable.strings" "$dest/"
+        if [[ "$package" == "$bundle" ]]; then install -m 0644 "$lang/ServicesMenu.strings" "$dest/"; fi
     done
 done
 codesign --force --sign - --options runtime --timestamp=none "$launcher"
@@ -60,5 +61,5 @@ for unit in "$verified" "$verified/Contents/Helpers/Start GuiLan.app" "$verified
     "$probe/MacOS/BundleCheck" -AppleLanguages '(zh-Hans)'
     rm -r -- "$probe/Resources"
 done
-cp "$archive" "$build/GuiLan-3.3-arm64.zip"
+install -m 0644 "$archive" "$build/GuiLan-3.3-arm64.zip"
 echo "$build/GuiLan-3.3-arm64.zip"
