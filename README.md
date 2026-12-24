@@ -1,8 +1,10 @@
 # Incognito Island
 
-**Keep a file out of Finder Recents. Open it from the same place.**
+**You open Finder to show a colleague your slides, and Recents shows them a personal photo you opened last night.**
 
-Before sharing your screen, drag a file or folder onto the island at the top of your Mac. It stays out of the built-in Recents view, even when you reopen it. Drag it off the island to restore it in place.
+Finder automatically lists files you open in **Recents**, even if you keep work and personal files in separate folders. When a new Finder window opens to Recents, those filenames and thumbnails are on screen before you’ve chosen what to share.
+
+**Incognito Island** lets you use Recents for work and choose which personal files stay off the list. Drag a file or folder onto the island at the top of your screen. You can still open it from its usual location without bringing it back into Recents. Drag it off the island to restore it in place.
 
 [Download Incognito Island 3.4 for Apple silicon](https://github.com/coconut45666-sudo/IncognitoIsland/releases/download/v3.4/IncognitoIsland-3.4-arm64.zip) · [Release notes and checksum](https://github.com/coconut45666-sudo/IncognitoIsland/releases/tag/v3.4) · [Build from source](#build-from-source)
 
