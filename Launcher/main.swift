@@ -8,11 +8,19 @@ final class Starter:NSObject,NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notice:Notification) {
         guard let bundle=Bundle(url:program),bundle.bundleIdentifier==expectedID,
               let exec=bundle.executableURL,FileManager.default.isExecutableFile(atPath:exec.path),
-              bundle.object(forInfoDictionaryKey:"CFBundleVersion") as? String=="8" else {
+              let version = Bundle.main.infoDictionary?["CFBundleVersion"] as? String,
+              bundle.infoDictionary?["CFBundleVersion"] as? String == version else {
             fail(tr(.launchInvalid));return
         }
+        // A renamed, still-running 3.3 process can retain its former path.
+        // Only accept the old name in the same directory after it has moved.
+        let folder=program.deletingLastPathComponent()
+        let formerPaths = ["归览.app", "GuiLan.app"].map {
+            folder.appendingPathComponent($0, isDirectory:true).path
+        }
         let previous=NSRunningApplication.runningApplications(withBundleIdentifier:expectedID).filter {
-            $0.bundleURL?.resolvingSymlinksInPath().path == program.path && !$0.isTerminated
+            guard !$0.isTerminated, let path = $0.bundleURL?.resolvingSymlinksInPath().path else {return false}
+            return path == program.path || (formerPaths.contains(path) && !FileManager.default.fileExists(atPath:path))
         }
         for app in previous {_ = app.terminate()}
         finishAfterQuit(previous,deadline:Date(timeIntervalSinceNow:6))

@@ -5,15 +5,15 @@
 	<key>CFBundleIdentifier</key>
 	<string>local.guilan.Recents.FinderMenu</string>
 	<key>CFBundleName</key>
-	<string>GuiLan Finder Menu</string>
+	<string>Island Menu</string>
 	<key>CFBundleDisplayName</key>
-	<string>GuiLan Finder Menu</string>
+	<string>Incognito Island Finder Menu</string>
 	<key>CFBundleVersion</key>
-	<string>8</string>
+	<string>9</string>
 	<key>CFBundleShortVersionString</key>
-	<string>3.3</string>
+	<string>3.4</string>
 	<key>CFBundleExecutable</key>
-	<string>GuiLanFinderMenu</string>
+	<string>Incognito Island Finder Menu</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundlePackageType</key>
@@ -31,7 +31,7 @@
 		<key>NSExtensionPointIdentifier</key>
 		<string>com.apple.FinderSync</string>
 		<key>NSExtensionPrincipalClass</key>
-		<string>GuiLanFinderSync</string>
+		<string>IslandFinderSync</string>
 		<key>NSExtensionAttributes</key>
 		<dict/>
 	</dict>

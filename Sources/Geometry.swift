@@ -26,12 +26,14 @@ struct IslandGeometry {
         return NSRect(x:cutout.minX,y:cutout.minY-6,width:cutout.width,height:cutout.height+6)
     }
     var header:CGFloat {max(46,cutout.height+10)}
+    // Keep both name and count off the camera, including on a scaled display.
+    var cameraGap:CGFloat { hasCamera ? cutout.width + 12 : 0 }
     func frame(_ size:NSSize)->NSRect {
         NSRect(x:(cutout.midX-size.width/2).rounded(),y:screen.maxY-size.height,width:size.width,height:size.height)
     }
     var compact:NSRect {frame(NSSize(width:cutout.width+48,height:cutout.height+9))}
     var expanded:NSRect {
-        frame(NSSize(width:min(656,screen.width-24),height:min(434+max(0,header-46),screen.height-32)))
+        frame(NSSize(width:min(max(656,cameraGap+408),screen.width-24),height:min(434+max(0,header-46),screen.height-32)))
     }
     var locked:NSRect {
         frame(NSSize(width:min(max(442,cutout.width+236),screen.width-24),height:min(272+max(0,header-46),screen.height-32)))

@@ -21,7 +21,7 @@ enum SelectionFilter {
 enum MenuAction: String, Codable, CaseIterable {
     case privateFile, undoPrivate
     var name: String { reversal ? tr(.undo) : tr(.exclude) }
-    static let service = "GuiLan – Finder Recents…"
+    static let service = "Incognito Island – Finder Recents…"
     var symbol: String { reversal ? "arrow.uturn.backward.circle" : "folder.badge.plus" }
     var reversal: Bool { self == .undoPrivate }
 }

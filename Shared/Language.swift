@@ -10,6 +10,7 @@ enum AppLanguage: String, CaseIterable {
     case french = "fr"
     case spanish = "es"
 
+    // Keep the existing preference key so upgrades retain the selected language.
     static let preference = "GuiLanLanguage"
     static func saved(in defaults: UserDefaults) -> AppLanguage {
         AppLanguage(rawValue: defaults.string(forKey: preference) ?? "") ?? .english
@@ -40,7 +41,7 @@ final class Strings {
     private var selected: AppLanguage = .english
 
     static func catalog(_ language: AppLanguage) -> [String:String] {
-        #if GUILAN_FIXTURE
+        #if ISLAND_FIXTURE
         let base = URL(fileURLWithPath: FileManager.default.currentDirectoryPath, isDirectory: true)
             .appendingPathComponent("Localization", isDirectory: true)
         #else

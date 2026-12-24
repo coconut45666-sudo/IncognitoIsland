@@ -23,13 +23,13 @@ import Darwin
     let msg=(service[0]["NSMessage"] as! String)+":userData:error:"
     try ok(service.count==1 && (service[0]["NSMenuItem"] as? [String:String])?["default"]==MenuAction.service && class_getInstanceMethod(AppDelegate.self,NSSelectorFromString(msg)) != nil,"Dynamic Services entry and callback match")
     let info=ext["NSExtension"] as! [String:Any]
-    try ok(NSClassFromString(info["NSExtensionPrincipalClass"] as! String)===GuiLanFinderSync.self,"Finder can resolve the registered extension class")
+    try ok(NSClassFromString(info["NSExtensionPrincipalClass"] as! String)===IslandFinderSync.self,"Finder can resolve the registered extension class")
     let entitlement=try plist("FinderExtension/Entitlements.plist")
     let allowed=entitlement["com.apple.security.temporary-exception.files.home-relative-path.read-write"] as? [String]
     try ok(allowed==["/Library/Application Support/"+bundleID+"/FinderMenuV3/"] && entitlement.count==2,"The sandbox exception is limited to the current bridge directory")
     try ok(MenuBridge.live.root==RuleStore(base:RuleStore.baseURL).bridge.root,"The host and extension agree on their exchange directory")
     let fm=FileManager.default
-    let root=fm.temporaryDirectory.resolvingSymlinksInPath().appendingPathComponent("GuiLanMenu-"+UUID().uuidString)
+    let root=fm.temporaryDirectory.resolvingSymlinksInPath().appendingPathComponent("IslandMenu-"+UUID().uuidString)
     try fm.createDirectory(at:root,withIntermediateDirectories:false)
     defer {try? fm.removeItem(at:root)}
     let engine=NativeEngine(base:root.appendingPathComponent("state",isDirectory:true))
@@ -45,9 +45,9 @@ import Darwin
     try ok(menuChoices.map(\.action)==[.privateFile,.undoPrivate],"Finder actions cover exclusion and reversal")
     try ok(MenuAction.allCases.count==2 && MenuAction(rawValue:"hide")==nil && MenuAction(rawValue:"undoHidden")==nil,"Legacy actions are absent from menus and requests")
     for (idx,choice) in menuChoices.enumerated() {
-        let item=GuiLanFinderSync.render(choice,for:host)
+        let item=IslandFinderSync.render(choice,for:host)
         let selector=NSSelectorFromString(["makePrivate:","restorePrivate:"][idx])
-        try ok(item.action==selector && item.title==["Exclude from Recents (1)…","Stop Excluding (1)…"][idx] && class_getInstanceMethod(GuiLanFinderSync.self,selector) != nil,"Finder menu item and target match "+choice.title)
+        try ok(item.action==selector && item.title==["Exclude from Recents (1)…","Stop Excluding (1)…"][idx] && class_getInstanceMethod(IslandFinderSync.self,selector) != nil,"Finder menu item and target match "+choice.title)
     }
     let bridge=engine.store.bridge
     try bridge.publish(SelectionSnapshot.locked)
@@ -69,10 +69,13 @@ import Darwin
             left:.init(x:0,y:1080,width:770,height:37),right:.init(x:958,y:1080,width:770,height:37))
     try ok(g.hot.contains(.init(x:864,y:1116)) && g.hot.contains(.init(x:864,y:1076)) && !g.hot.contains(.init(x:740,y:1100)),"The notch center and lower edge respond without covering adjacent menu items")
     try ok(g.locked.maxY==1117 && g.expanded.midX==864 && g.expanded.size.width==656 && g.header>37,"The content and hit area respect the camera cutout")
+    try ok(g.cameraGap == 200 && (g.expanded.width - g.cameraGap - 68) / 2 >= 163,"Header leaves room on either side of the camera")
+    let wide = IslandGeometry(screen:g.screen,top:37,left:.init(x:0,y:1080,width:720,height:37),right:.init(x:1008,y:1080,width:720,height:37))
+    try ok((wide.expanded.width - wide.cameraGap - 68) / 2 >= 163,"Scaled camera cutout reserves space for all five controls")
     let monitor=IslandGeometry(screen:.init(x:-1500,y:310,width:1500,height:900),top:0,left:.zero,right:.zero)
-    try ok(monitor.hot.midX == -750 && monitor.hot.height==5 && monitor.expanded.maxY==1210,"A display without a notch uses a narrow top-center target")
+    try ok(monitor.hot.midX == -750 && monitor.hot.height==5 && monitor.cameraGap==0 && monitor.expanded.maxY==1210,"A display without a notch uses a narrow top-center target")
     var press=NotchPress()
-    try ok(press.update(inside:true,holding:false,now:55) == .none,"Hover alone does not open GuiLan")
+    try ok(press.update(inside:true,holding:false,now:55) == .none,"Hover alone does not open Incognito Island")
     press.begin(at:60)
     try ok(press.update(inside:true,holding:true,now:62.999) == .none && press.progress==1,"Progress finishes before the three-second opening threshold")
     try ok(press.update(inside:true,holding:true,now:63) == .open && press.update(inside:true,holding:false,now:64) == .none,"A full press triggers once and release does not produce a click")

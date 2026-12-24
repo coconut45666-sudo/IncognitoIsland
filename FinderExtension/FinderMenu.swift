@@ -2,8 +2,8 @@ import AppKit
 import FinderSync
 import Foundation
 
-@objc(GuiLanFinderSync)
-final class GuiLanFinderSync: FIFinderSync {
+@objc(IslandFinderSync)
+final class IslandFinderSync: FIFinderSync {
     private let bridge = MenuBridge.live
     private let controller = FIFinderSyncController.default()
 
@@ -26,8 +26,8 @@ final class GuiLanFinderSync: FIFinderSync {
     static func render(_ choice:MenuChoice,for target:AnyObject)->NSMenuItem {
         let action:Selector
         switch choice.action {
-        case .privateFile: action = #selector(GuiLanFinderSync.makePrivate(_:))
-        case .undoPrivate: action = #selector(GuiLanFinderSync.restorePrivate(_:))
+        case .privateFile: action = #selector(IslandFinderSync.makePrivate(_:))
+        case .undoPrivate: action = #selector(IslandFinderSync.restorePrivate(_:))
         }
         let title=choice.title + "…"
         let item=NSMenuItem(title:title,action:action,keyEquivalent:"")

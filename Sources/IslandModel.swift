@@ -90,6 +90,7 @@ final class IslandModel:ObservableObject {
     @Published var notice:String?
     @Published var detail:String?
     @Published var header:CGFloat=46
+    @Published var cameraGap:CGFloat=0
     @Published var loading=false
     var event:(IslandEvent)->Void={_ in}
     private var anchor:UUID?

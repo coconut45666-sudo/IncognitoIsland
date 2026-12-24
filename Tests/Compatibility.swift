@@ -7,7 +7,7 @@ enum Compatibility {
     static func run() throws -> Int {
         let manager = FileManager.default
         let root = manager.temporaryDirectory.resolvingSymlinksInPath()
-            .appendingPathComponent("GuiLan-compat-" + UUID().uuidString, isDirectory: true)
+            .appendingPathComponent("IncognitoIsland-compat-" + UUID().uuidString, isDirectory: true)
         try manager.createDirectory(at: root, withIntermediateDirectories: false)
         defer {try? manager.removeItem(at: root)}
         let engine = NativeEngine(base: root.appendingPathComponent("State", isDirectory: true))
@@ -44,21 +44,33 @@ enum Compatibility {
             let checked = try NativePair(item.source).checkedURL(item)
             try verify(checked == item.protected && checked.deletingLastPathComponent().lastPathComponent == StorageFolder.legacy.rawValue, "Resolve old file or folder after upgrade")
         }
+        let v33 = root.appendingPathComponent("Archived 3.3.pdf")
+        try sample.write(to: v33)
+        let oldPair = try NativePair(v33, storage: .version33)
+        let oldEntry = try oldPair.plan(.incognito)
+        book.entries.append(oldEntry)
+        try engine.store.save(book)
+        try oldPair.apply(oldEntry)
+        let before = try Data(contentsOf: engine.store.url)
+        let mixed = try engine.store.load()
+        try verify(mixed.entries.last?.location == .version33 && oldEntry.protected.deletingLastPathComponent().lastPathComponent == "GuiLan.noindex", "3.3 records still point at their established location")
+        try verify(try NativePair(v33).checkedURL(oldEntry) == oldEntry.protected && Data(contentsOf: v33) == sample, "3.3 link and original are accessible after the rename")
+        try verify(try Data(contentsOf: engine.store.url) == before, "Reading the mixed legacy list leaves the journal unchanged")
         let report = try engine.perform(.privateFile, urls:[current])
-        try verify(report.count == 1 && report.state.entries.count == 3, "Add a new item beside existing exclusions")
+        try verify(report.count == 1 && report.state.entries.count == 4, "Add a new item beside existing exclusions")
         let newest = report.state.match(current)!
-        try verify(newest.location == .standard && newest.protected.deletingLastPathComponent().lastPathComponent == "GuiLan.noindex", "New entries have a stable ASCII location")
-        try verify(try Data(contentsOf:oldFile) == sample && Data(contentsOf:inside) == sample && Data(contentsOf:current) == sample, "Both generations of links stay usable")
+        try verify(newest.location == .standard && newest.protected.deletingLastPathComponent().lastPathComponent == "IncognitoIsland.noindex", "New entries have a stable ASCII location")
+        try verify(try Data(contentsOf:oldFile) == sample && Data(contentsOf:inside) == sample && Data(contentsOf:v33) == sample && Data(contentsOf:current) == sample, "All generations of links stay usable")
         let restarted = NativeEngine(base:engine.store.base)
         let fresh = try restarted.store.load()
-        try verify(fresh.topLevel.map(\.location) == [.legacy,.legacy,.standard], "Both storage formats survive a relaunch")
+        try verify(fresh.topLevel.map(\.location) == [.legacy,.legacy,.version33,.standard], "All storage formats survive a relaunch")
         var bad = rows[0]
         bad["storage"] = "../modified"
         let malicious = try PropertyListSerialization.data(fromPropertyList:bad,format:.binary,options:0)
         try verify((try? PropertyListDecoder().decode(Entry.self,from:malicious)) == nil, "Reject an unrecognized storage path")
-        let undo = try restarted.perform(.undoPrivate,urls:[oldFolder,current,oldFile],expected:Set(fresh.entries.map(\.id)))
-        try verify(undo.count == 3 && undo.issues.isEmpty && undo.state.entries.isEmpty, "Restore a mixed selection")
-        try verify(try Data(contentsOf:oldFile) == sample && Data(contentsOf:inside) == sample && Data(contentsOf:current) == sample, "Original contents survive mixed restore")
+        let undo = try restarted.perform(.undoPrivate,urls:[oldFolder,current,v33,oldFile],expected:Set(fresh.entries.map(\.id)))
+        try verify(undo.count == 4 && undo.issues.isEmpty && undo.state.entries.isEmpty, "Restore a mixed selection")
+        try verify(try Data(contentsOf:oldFile) == sample && Data(contentsOf:inside) == sample && Data(contentsOf:v33) == sample && Data(contentsOf:current) == sample, "Original contents survive mixed restore")
         let names = try manager.contentsOfDirectory(atPath:root.path)
         try verify(!names.contains(where:{$0.hasSuffix(".noindex")}), "No duplicate or empty storage folders remain")
         return checks

@@ -54,20 +54,61 @@ private struct Backdrop:View {
         NSGraphicsContext.restoreGraphicsState()
         return cg.makeImage()
     }
+    // Render the actual header with a simulated cutout. Nothing in the
+    // protected band may light a pixel, even with a long name or large count.
+    @MainActor static func checkHeader(_ model:IslandModel, access:AccessSession, cutout:Int) throws -> Image {
+        model.cameraGap = CGFloat(cutout + 12)
+        let width = access.unlocked ? max(656, cutout + 420) : max(442, cutout + 236)
+        let view = IslandView(model:model,access:access,snapshot:true).header
+            .padding(.horizontal,26).frame(width:CGFloat(width),height:46)
+            .background(Color.black).environment(\.colorScheme,.dark)
+            .environment(\.locale,model.language.locale)
+        let render = ImageRenderer(content:view)
+        render.scale = 2
+        guard let header = render.cgImage,
+              let band = header.cropping(to:CGRect(x:width-cutout,y:0,width:cutout*2,height:92))
+        else { throw UserIssue("Missing header sample") }
+        var bytes = [UInt8](repeating:0,count:band.width * band.height)
+        try bytes.withUnsafeMutableBytes { output in
+            guard let g = CGContext(data:output.baseAddress,width:band.width,height:band.height,
+                  bitsPerComponent:8,bytesPerRow:band.width,space:CGColorSpaceCreateDeviceGray(),bitmapInfo:0)
+            else { throw UserIssue("Missing header context") }
+            g.draw(band,in:CGRect(x:0,y:0,width:band.width,height:band.height))
+        }
+        guard bytes.allSatisfy({ $0 < 4 }) else {
+            throw UserIssue("Content under camera for " + model.language.rawValue)
+        }
+        return Image(decorative:header,scale:2)
+    }
+
     @MainActor static func main() throws {
         BoardIcons.shared.warm()
         let destination = URL(fileURLWithPath:CommandLine.arguments[1],isDirectory:true)
+        var headers = [Image]()
         for selectedLanguage in AppLanguage.allCases {
-            try render(selectedLanguage, in: destination.appendingPathComponent(selectedLanguage.rawValue,isDirectory:true))
+            let sample = try render(selectedLanguage, in: destination.appendingPathComponent(selectedLanguage.rawValue,isDirectory:true))
+            headers.append(sample)
         }
+        let sheet = VStack(spacing:8) {
+            ForEach(0..<headers.count,id:\.self) { index in
+                headers[index].clipShape(RoundedRectangle(cornerRadius:15,style:.continuous))
+            }
+        }.padding(16).background(Color(white:0.92))
+        let preview = ImageRenderer(content:sheet)
+        preview.scale = 2
+        guard let cg = preview.cgImage,
+              let data = NSBitmapImageRep(cgImage:cg).representation(using:.png,properties:[:])
+        else { throw UserIssue("Cannot render the language sheet") }
+        try data.write(to:destination.appendingPathComponent("names.png"))
     }
-    @MainActor static func render(_ language: AppLanguage, in folder: URL) throws {
+    @MainActor static func render(_ language: AppLanguage, in folder: URL) throws -> Image {
         try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
         Strings.shared.use(language)
         print("Language",language.rawValue)
         let stamp=FileStamp(stat())
         let model=IslandModel()
         model.language=language
+        model.cameraGap=200
         let names=["Trips","Coast.jpg","Notes.pdf","Studio","Dusk.png","Research","Budget.xlsx","Brief.pdf","Minutes.docx","References"]
         let dirs:Set<Int>=[0,3,5,9]
         let entries=names.enumerated().map { i,n in
@@ -128,6 +169,19 @@ private struct Backdrop:View {
         let lockedWithoutEntries=try save("",locked)
         guard lockedWithoutEntries==lockedWithEntries else {throw UserIssue("Locked panel leaked item state")}
         print("OK Locked views are identical with and without items")
+        model.query=""; model.resetSelection()
+        model.items=entries
+        let visible = try checkHeader(model,access:open,cutout:188)
+        model.items = (0..<500).map { index in
+            Entry(id:UUID(),kind:.incognito,original:"/Example/Folder/Item-\(index).pdf",
+                  file:stamp,container:stamp,created:Date(timeIntervalSince1970:Double(index)))
+        }
+        for size in [160,188,224,280] {
+            _ = try checkHeader(model,access:open,cutout:size)
+            _ = try checkHeader(model,access:locked,cutout:size)
+        }
+        print("Verified 9 header layouts",language.rawValue)
+        return visible
     }
 }
 

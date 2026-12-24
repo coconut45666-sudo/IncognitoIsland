@@ -148,7 +148,8 @@ extension AppDelegate {
             })
             menu.addItem(row(tr(.help),"questionmark.circle") { [weak self] in
                 guard let self,self.access.permits(token) else {return}
-                _=self.dialog(tr(.appName) + " 3.3",[tr(.helpUse, NotchPress.label(self.island.holdSeconds)), tr(.helpSelect), tr(.helpStorage), tr(.lockScope)].joined(separator:"\n\n"),action:tr(.ok),cancel:false)
+                let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+                _=self.dialog(tr(.appName) + " " + version,[tr(.helpUse, NotchPress.label(self.island.holdSeconds)), tr(.helpSelect), tr(.helpStorage), tr(.lockScope)].joined(separator:"\n\n"),action:tr(.ok),cancel:false)
             })
         } else {
             menu.addItem(row(tr(.unlockApp),"touchid") { [weak self] in self?.island.show(key:true) })

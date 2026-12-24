@@ -24,9 +24,10 @@ struct FileStamp:Codable,Equatable {
 
 // Storage names are deliberately independent of the user's interface language.
 // A missing storage key is the exact on-disk format used through 3.2.
-// The enum restricts decoded paths to the two known, single-component names.
+// The enum restricts decoded paths to the known, single-component names.
 enum StorageFolder: String, Codable {
-    case standard = "GuiLan.noindex"
+    case standard = "IncognitoIsland.noindex"
+    case version33 = "GuiLan.noindex"
     case legacy = "归览保护.noindex"
 }
 

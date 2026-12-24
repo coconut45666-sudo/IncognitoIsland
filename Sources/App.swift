@@ -48,9 +48,10 @@ final class AppDelegate:NSObject,NSApplicationDelegate {
         BoardIcons.shared.warm()
         installStatus();island.start()
         NSApp.servicesProvider=self
-        if defaults.string(forKey:"RegisteredServiceBuild") != "8" {
+        if let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String,
+           defaults.string(forKey:"RegisteredServiceBuild") != build {
             NSUpdateDynamicServices()
-            defaults.set("8",forKey:"RegisteredServiceBuild")
+            defaults.set(build,forKey:"RegisteredServiceBuild")
         }
         do {
             try engine.store.prepare()

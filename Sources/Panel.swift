@@ -112,6 +112,7 @@ final class IslandController {
             trigger.orderFrontRegardless()
             if visible {
                 model.header=current.header
+                model.cameraGap=current.cameraGap
                 let frame=access.unlocked ? current.expanded : current.locked
                 window.setFrame(frame,display:false);stage.frame=dropper.bounds
                 stage.settle(IslandSilhouette(size:frame.size,radius:26),show:true)
@@ -229,6 +230,7 @@ final class IslandController {
         stage.frame=dropper.bounds
         stage.prime(initial)
         model.header=display.header
+        model.cameraGap=display.cameraGap
         window.orderFrontRegardless()
         access.present()
         let session=access.generation

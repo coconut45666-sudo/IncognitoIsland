@@ -30,18 +30,63 @@ struct IslandView:View {
         .onChange(of:model.searchFocused) {_,val in if !val {focusSearch=false}}
     }
 
-    private var header:some View {
-        HStack(spacing:8) {
-            LibraryMark()
-            Text(tr(.appName)).font(.system(size:15,weight:.semibold)).foregroundStyle(.white)
-            if access.unlocked && !model.loading {
-                Text(itemCount(model.items.count))
-                    .font(.system(size:11.5,weight:.medium)).monospacedDigit()
-                    .foregroundStyle(Color.white.opacity(0.62))
-                    .padding(.horizontal,7).padding(.vertical,2)
-                    .background(.white.opacity(0.105),in:Capsule())
+    // In a notched display the two sides of the header are independent.
+    // A long localized title can put its count on a second line without
+    // extending underneath the camera. The locked body repeats the full name.
+    var header: some View {
+        GeometryReader { bounds in
+            let side = max(0, (bounds.size.width - model.cameraGap) / 2)
+            HStack(spacing:0) {
+                HStack(spacing:8) {
+                    LibraryMark()
+                    titleAndCount
+                }.frame(width:side, alignment:.leading)
+                Spacer(minLength:0)
+                headerButtons.frame(width:side, alignment:.trailing)
+            }.frame(width:bounds.size.width, height:bounds.size.height)
+        }.padding(.horizontal,8).frame(height:model.header)
+    }
+
+    private var productName: some View {
+        Text(tr(.appName)).font(.system(size:15,weight:.semibold))
+            .foregroundStyle(.white).lineLimit(1)
+    }
+
+    @ViewBuilder private var titleAndCount: some View {
+        if access.unlocked && !model.loading {
+            let count = Text(itemCount(model.items.count))
+                .font(.system(size:11.5,weight:.medium)).monospacedDigit()
+                .foregroundStyle(Color.white.opacity(0.65))
+            ViewThatFits(in:.horizontal) {
+                HStack(spacing:8) {
+                    productName
+                    count.padding(.horizontal,7).padding(.vertical,2)
+                        .background(.white.opacity(0.105),in:Capsule())
+                }.fixedSize()
+                HStack(spacing:5) {
+                    Text(tr(.appName)).font(.system(size:14,weight:.semibold)).foregroundStyle(.white)
+                    Text(itemCount(model.items.count)).font(.system(size:10.5,weight:.medium))
+                        .monospacedDigit().foregroundStyle(.white.opacity(0.68))
+                        .padding(.horizontal,5).padding(.vertical,2)
+                        .background(.white.opacity(0.105),in:Capsule())
+                }.fixedSize()
+                VStack(alignment:.leading,spacing:1) {
+                    productName.minimumScaleFactor(0.82)
+                    count.lineLimit(1)
+                }
             }
-            Spacer(minLength:1)
+        } else if access.unlocked {
+            productName.minimumScaleFactor(0.82)
+        } else {
+            ViewThatFits(in:.horizontal) {
+                productName.fixedSize()
+                Color.clear.frame(width:0,height:0)
+            }
+        }
+    }
+
+    private var headerButtons:some View {
+        HStack(spacing:8) {
             if access.unlocked {
                 HStack(spacing:5) {
                     IconButton(icon:"plus",label:tr(.add),tint:.white,size:15,background:true) {model.event(.pick)}
@@ -53,7 +98,7 @@ struct IslandView:View {
                 }.disabled(model.busy || access.evaluating != nil)
             }
             IconButton(icon:"chevron.up",label:tr(.collapse),size:13) {model.event(.collapse)}
-        }.padding(.horizontal,8).frame(height:model.header)
+        }
     }
 
     @ViewBuilder private var lock:some View {
