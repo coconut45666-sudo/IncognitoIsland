@@ -1,8 +1,8 @@
 # Incognito Island
 
-**Keep the slides in Finder Recents. Leave the weekend photos out.**
+**Exclude selected files from Finder Recents while keeping them accessible at their original paths.**
 
-Drag a file or folder to the island at the top of your Mac’s screen. Open it from the usual place, even after quitting the app. Drag it out of the island to restore it in place.
+Drag a file or folder to the island at the top of your Mac’s screen. The app moves the original into an adjacent `.noindex` folder and leaves a link at its old path. You can still open it there after quitting the app; drag it out of the island to restore it in place.
 
 [Download 3.4 for Apple silicon](https://github.com/coconut45666-sudo/IncognitoIsland/releases/download/v3.4/IncognitoIsland-3.4-arm64.zip) · [Checksum and release notes](https://github.com/coconut45666-sudo/IncognitoIsland/releases/tag/v3.4) · [Build from source](#build-from-source) · [简体中文](README.zh-CN.md)
 
