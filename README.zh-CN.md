@@ -1,8 +1,8 @@
 # 无痕岛 · Incognito Island
 
-**让访达留下幻灯片，收起周末的照片。**
+**将选中的文件排除出访达的「最近使用」，原路径仍可打开。**
 
-把文件或文件夹拖到 Mac 屏幕上方的无痕岛，就能把它从「最近使用」里排除。以后照常从原位置打开，退出应用也有效。需要还原时，把它拖出岛就行。
+把文件或文件夹拖到 Mac 屏幕上方的无痕岛，应用会将原件移入相邻的 `.noindex` 文件夹，并在原路径留下链接。退出应用后仍可从原路径打开；要还原原件，把它拖出岛即可。
 
 [下载 3.4 版 · Apple 芯片](https://github.com/coconut45666-sudo/IncognitoIsland/releases/download/v3.4/IncognitoIsland-3.4-arm64.zip) · [校验值与发行说明](https://github.com/coconut45666-sudo/IncognitoIsland/releases/tag/v3.4) · [从源码构建](#从源码构建) · [English](README.md)
 
