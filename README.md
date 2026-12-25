@@ -17,7 +17,7 @@ Drag a file or folder to the island at the top of your Mac’s screen. Open it f
 **Keep the `.noindex` folder. It holds the originals.** This changes Spotlight indexing. Files stay unencrypted and anyone with access to the old path can still open them. Keep independent backups.
 
 1. **Open the island.** Unzip the download, move `Incognito Island.app` to Applications and launch it. Click the menu bar icon on any supported Mac, or hold the lower edge of the notch for three seconds.
-2. **Drop a test file.** Save a disposable copy of [Coast.jpg](https://raw.githubusercontent.com/coconut45666-sudo/coconut45666-sudo/main/art/Coast.jpg) in a local, unsynced folder. Open it once, close it, then drag it from Finder onto the panel. You can also click **+**. The move takes effect immediately.
+2. **Drop a test file.** Save a disposable copy of [Coast.jpg](https://raw.githubusercontent.com/coconut45666-sudo/MY-AI-Skills/main/anchor/examples/photo-page/coast.jpg) in a local, unsynced folder. Open it once, close it, then drag it from Finder onto the panel. You can also click **+**. The move takes effect immediately.
 3. **Check both places.** Open the photo from its usual folder. After Spotlight refreshes, check Finder’s **Recents**. Other apps may keep their own histories.
 4. **Restore it.** Drag it outside the panel or choose **Restore in Place**. It returns to the original path wherever you release it. Press **Esc** mid-drag to cancel.
 
