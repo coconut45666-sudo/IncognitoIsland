@@ -17,7 +17,7 @@
 **请保留 `.noindex` 文件夹，里面放的是原件。** 无痕岛会影响 Spotlight 索引，文件仍未加密。能访问原路径的人依然可以打开文件。重要资料请另行备份。
 
 1. **展开无痕岛。** 解压，把 `Incognito Island.app` 移到「应用程序」并打开。长按刘海下沿三秒，也可以点菜单栏图标。没有刘海的 Mac 同样能用菜单栏。
-2. **拖入照片。** 在本机不参与同步的文件夹里保存一份 [Coast.jpg](https://raw.githubusercontent.com/coconut45666-sudo/coconut45666-sudo/main/art/Coast.jpg)，打开一次再关掉。从访达拖进面板，或点 **+** 选择。松手即移动原件。
+2. **拖入照片。** 在本机不参与同步的文件夹里保存一份 [Coast.jpg](https://raw.githubusercontent.com/coconut45666-sudo/MY-AI-Skills/main/anchor/examples/photo-page/coast.jpg)，打开一次再关掉。从访达拖进面板，或点 **+** 选择。松手即移动原件。
 3. **看两个地方。** 回原文件夹打开照片。等 Spotlight 刷新后，检查访达的「最近使用」。其他应用可能单独保留自己的打开记录。
 4. **还原。** 把照片拖出面板，或选「还原到原位置」。无论在哪里松手，原件都回到原路径。拖动中按 **Esc** 可以取消。
 
